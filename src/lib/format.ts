@@ -18,8 +18,18 @@ export const formatDate = (
   }).format(new Date(date))
 }
 
+/**
+ * Période d'une session, sans répéter ce qui est commun :
+ * « 15 – 19 févr. 2027 », « 28 févr. → 3 mars 2027 », « 29 déc. 2026 → 2 janv. 2027 ».
+ */
 export const formatPeriode = (debut: string, fin: string | null | undefined, locale: string) => {
-  if (!fin || fin.slice(0, 10) === debut.slice(0, 10)) return formatDate(debut, locale)
-  const short = { day: 'numeric', month: 'short' } as const
-  return `${formatDate(debut, locale, short)} → ${formatDate(fin, locale)}`
+  const court = { day: 'numeric', month: 'short', year: 'numeric' } as const
+  if (!fin || fin.slice(0, 10) === debut.slice(0, 10)) return formatDate(debut, locale, court)
+  const [d, f] = [new Date(debut), new Date(fin)]
+  const memeAnnee = d.getUTCFullYear() === f.getUTCFullYear()
+  const memeMois = memeAnnee && d.getUTCMonth() === f.getUTCMonth()
+  if (memeMois)
+    return `${formatDate(debut, locale, { day: 'numeric', month: undefined, year: undefined })} – ${formatDate(fin, locale, court)}`
+  const sansAnnee = { day: 'numeric', month: 'short', year: undefined } as const
+  return `${formatDate(debut, locale, memeAnnee ? sansAnnee : court)} → ${formatDate(fin, locale, court)}`
 }
