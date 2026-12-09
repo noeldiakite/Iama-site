@@ -149,6 +149,8 @@ export default async function ChartePage({ params }: { params: Promise<{ locale:
                 jours: '5 jours',
                 voir: 'Voir la formation',
                 type: 'Formation initiale',
+                duree: 'Durée',
+                session: 'Prochaine session',
               }}
             />
           </div>
