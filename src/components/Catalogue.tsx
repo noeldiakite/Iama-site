@@ -1,6 +1,7 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
+import { useSearchParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import type { Domaine, Formation } from '@/payload-types'
 import { sessionsAVenir } from '@/lib/sessions'
@@ -10,6 +11,41 @@ import { inputClass } from './ui/Field'
 
 type Filtres = { q: string; domaine: string; modalite: string; duree: string; periode: string }
 const VIDE: Filtres = { q: '', domaine: '', modalite: '', duree: '', periode: '' }
+const CLES = Object.keys(VIDE) as (keyof Filtres)[]
+
+/** Valeurs admises pour chaque filtre (les autres sont ignorées si l'adresse est modifiée). */
+const MODALITES = ['presentiel', 'distanciel', 'mixte']
+const DUREES = ['courte', 'moyenne', 'longue']
+const PERIODES = ['mois', 'trimestre', 'toutes']
+
+/**
+ * Les filtres sont reflétés dans l'adresse (`?domaine=surete&duree=courte`) :
+ * un lien filtré peut être partagé ou mis en favori. Le domaine est désigné par son slug.
+ */
+const lireAdresse = (params: URLSearchParams, domaines: Domaine[]): Filtres => {
+  const get = (k: string, admis?: string[]) => {
+    const v = params.get(k)?.trim() ?? ''
+    return admis && !admis.includes(v) ? '' : v
+  }
+  const domaine = domaines.find((d) => d.slug === get('domaine'))
+  return {
+    q: get('q').slice(0, 100),
+    domaine: domaine ? String(domaine.id) : '',
+    modalite: get('modalite', MODALITES),
+    duree: get('duree', DUREES),
+    periode: get('periode', PERIODES),
+  }
+}
+
+const ecrireAdresse = (f: Filtres, domaines: Domaine[]) => {
+  const params = new URLSearchParams()
+  for (const k of CLES) {
+    const v = k === 'domaine' ? domaines.find((d) => String(d.id) === f.domaine)?.slug : f[k]
+    if (v) params.set(k, v.trim() || v)
+  }
+  const qs = params.toString()
+  window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`)
+}
 
 const normaliser = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
@@ -17,20 +53,26 @@ const normaliser = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toL
  * Catalogue filtrable (F3). Le filtrage se fait dans le navigateur : la page reste
  * générée à l'avance (rapide) et le catalogue compte quelques dizaines de formations au plus.
  */
-export function Catalogue({
-  formations,
-  domaines,
-}: {
-  formations: Formation[]
-  domaines: Domaine[]
-}) {
+type Props = { formations: Formation[]; domaines: Domaine[] }
+
+/** Catalogue initialisé avec les filtres présents dans l'adresse (à placer dans un <Suspense>). */
+export function CatalogueDepuisAdresse(props: Props) {
+  const searchParams = useSearchParams()
+  return <Catalogue {...props} initial={lireAdresse(searchParams, props.domaines)} />
+}
+
+export function Catalogue({ formations, domaines, initial = VIDE }: Props & { initial?: Filtres }) {
   const t = useTranslations('catalogue')
   const tf = useTranslations('formation')
   const locale = useLocale()
-  const [f, setF] = useState<Filtres>(VIDE)
+  const [f, setF] = useState<Filtres>(initial)
   const [maintenant] = useState(() => Date.now())
+  const appliquer = (suivant: Filtres) => {
+    setF(suivant)
+    ecrireAdresse(suivant, domaines)
+  }
   const set = (k: keyof Filtres) => (e: { target: { value: string } }) =>
-    setF((prev) => ({ ...prev, [k]: e.target.value }))
+    appliquer({ ...f, [k]: e.target.value })
 
   const resultats = useMemo(() => {
     const q = normaliser(f.q.trim())
@@ -153,7 +195,7 @@ export function Catalogue({
           {actifs && (
             <button
               type="button"
-              onClick={() => setF(VIDE)}
+              onClick={() => appliquer(VIDE)}
               className="text-sm font-semibold text-iama-700 hover:underline"
             >
               {t('reinitialiser')}
@@ -167,9 +209,16 @@ export function Catalogue({
           {t('resultats', { count: resultats.length })}
         </p>
         {resultats.length === 0 ? (
-          <p className="rounded-[var(--radius-carte)] bg-nuit-50 p-10 text-center text-nuit-700">
-            {t('aucun')}
-          </p>
+          <div className="rounded-[var(--radius-carte)] bg-white p-10 text-center text-nuit-700 ring-1 ring-nuit-100">
+            <p>{t('aucun')}</p>
+            <button
+              type="button"
+              onClick={() => appliquer(VIDE)}
+              className="mt-4 text-sm font-semibold text-iama-700 hover:underline"
+            >
+              {t('voirTout')}
+            </button>
+          </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {resultats.map((fo) => (
@@ -182,6 +231,8 @@ export function Catalogue({
                   jours: fo.dureeJours ? tf('jours', { count: fo.dureeJours }) : null,
                   voir: tf('enSavoirPlus'),
                   type: fo.type ? tf(`types.${fo.type}`) : null,
+                  duree: tf('duree'),
+                  session: tf('prochaineSession'),
                 }}
               />
             ))}
