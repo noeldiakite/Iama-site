@@ -13,7 +13,7 @@ import type { Locale } from '@/i18n/routing'
 import { formatPeriode, formatPrix } from '@/lib/format'
 import { asMedia, mediaUrl } from '@/lib/media'
 import { getFormation, getFormations } from '@/lib/queries'
-import { alternates } from '@/lib/seo'
+import { SITE_URL, alternates } from '@/lib/seo'
 import { sessionsAVenir } from '@/lib/sessions'
 
 export const revalidate = 600
@@ -64,8 +64,40 @@ export default async function FormationPage({ params }: Props) {
     .filter(Boolean)
     .join(' · ')
 
+  // Données structurées schema.org (F10) : la formation et ses sessions programmées.
+  const url = `${SITE_URL}/${locale}/formations/${f.slug}`
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: f.titre,
+    description: f.resume ?? undefined,
+    url,
+    image: img ? new URL(img, SITE_URL).href : undefined,
+    inLanguage: locale,
+    provider: {
+      '@type': 'EducationalOrganization',
+      name: 'IAMA — Institut Africain des Métiers de l’Aérien',
+      sameAs: SITE_URL,
+    },
+    offers: f.prix
+      ? { '@type': 'Offer', price: f.prix, priceCurrency: 'XOF', category: 'Paid', url }
+      : undefined,
+    hasCourseInstance: sessions.map((s) => ({
+      '@type': 'CourseInstance',
+      courseMode: f.modalites?.includes('distanciel') ? 'Online' : 'Onsite',
+      startDate: s.dateDebut.slice(0, 10),
+      endDate: (s.dateFin || s.dateDebut).slice(0, 10),
+      location: s.lieu || undefined,
+    })),
+  }
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        // Échappement de « < » : le contenu provient du back-office.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
       <PageHeader
         titre={f.titre}
         intro={f.resume}
@@ -257,6 +289,21 @@ export default async function FormationPage({ params }: Props) {
           </div>
         </aside>
       </Container>
+
+      {/* Mobile et tablette : l'encadré d'inscription est en bas de page, on garde le bouton à portée. */}
+      <div className="sticky bottom-0 z-30 border-t border-nuit-100 bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(10,22,40,0.08)] backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs text-nuit-600">{t('formation.prix')}</p>
+            <p className="truncate font-display text-lg font-extrabold text-nuit-950">
+              {prix ? `${prix} ${t('formation.ht')}` : t('formation.surDevis')}
+            </p>
+          </div>
+          <ButtonLink href={{ pathname: '/inscription', query: { formation: f.slug! } }}>
+            {t('formation.sInscrire')}
+          </ButtonLink>
+        </div>
+      </div>
     </>
   )
 }

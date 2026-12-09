@@ -4,7 +4,8 @@ import { InscriptionForm, type OptionFormation } from '@/components/InscriptionF
 import { Container } from '@/components/ui/Container'
 import { PageHeader } from '@/components/ui/PageHeader'
 import type { Locale } from '@/i18n/routing'
-import { formatPeriode } from '@/lib/format'
+import { formatPeriode, formatPrix } from '@/lib/format'
+import { mediaUrl } from '@/lib/media'
 import { getFormations } from '@/lib/queries'
 import { alternates } from '@/lib/seo'
 import { sessionsAVenir } from '@/lib/sessions'
@@ -31,6 +32,19 @@ export default async function InscriptionPage({ params, searchParams }: Props) {
     .map((f) => ({
       slug: f.slug!,
       titre: f.titre,
+      image: mediaUrl(f.image, 'vignette') ?? undefined,
+      details: [
+        [
+          f.dureeJours ? t('formation.jours', { count: f.dureeJours }) : null,
+          f.dureeHeures ? t('formation.heures', { count: f.dureeHeures }) : null,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        f.modalites?.map((m) => t(`formation.modalitesListe.${m}`)).join(', '),
+        formatPrix(f.prix, locale)
+          ? `${formatPrix(f.prix, locale)} ${t('formation.ht')}`
+          : t('formation.surDevis'),
+      ].filter((x): x is string => Boolean(x)),
       sessions: sessionsAVenir(f).map((s) => ({
         id: s.id!,
         libelle: `${formatPeriode(s.dateDebut, s.dateFin, locale)}${s.lieu ? ` — ${s.lieu}` : ''}`,
