@@ -71,3 +71,12 @@ Après une modification des collections : créer la migration en local (`pnpm pa
 
 - Service d’envoi d’e-mails : SMTP de l’hébergeur, Brevo ou Resend (compte au nom de l’IAMA).
 - Matomo auto-hébergé : à installer sur le même VPS à l’étape E2.
+
+## Démo gratuite sur Vercel (en attendant le VPS)
+
+1. Sur vercel.com (connexion avec GitHub) : **Add New → Project**, importer `noeldiakite/iama-site`. `vercel.json` règle l'installation et la construction.
+2. Onglet **Storage** du projet : créer une base **Neon** (Postgres, région Europe) et un **Blob store**. Vercel ajoute seul `DATABASE_URL` / `POSTGRES_URL` et `BLOB_READ_WRITE_TOKEN`.
+3. **Settings → Environment Variables** : `PAYLOAD_SECRET` (longue chaîne aléatoire), `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`. `NEXT_PUBLIC_SERVER_URL` est facultatif (adresse `*.vercel.app` utilisée par défaut).
+4. **Deployments → Redeploy**. Au déploiement de production : migrations, import des contenus si la base est vide (`pnpm seed`), puis construction. Le site de démo n'est pas indexé (mettre `SITE_ENV=prod` pour l'indexer).
+
+Chaque fusion dans `main` redéploie automatiquement le site.
