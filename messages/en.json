@@ -105,7 +105,11 @@
       "continue": "Recurrent training",
       "sur-mesure": "Tailored"
     },
-    "modalitesListe": { "presentiel": "In person", "distanciel": "Online", "mixte": "Blended" },
+    "modalitesListe": {
+      "presentiel": "In person",
+      "distanciel": "Online",
+      "mixte": "Blended"
+    },
     "metiers": "Related careers",
     "prochaineSession": "Next session"
   },
@@ -130,7 +134,16 @@
     "succesTitre": "Registration sent",
     "succes": "Thank you! Your reference is {reference}. An acknowledgement has been sent to your e-mail.",
     "obligatoire": "Required fields",
-    "paiementPhase2": "Payment is made once IAMA has confirmed your seat."
+    "paiementPhase2": "Payment is made once IAMA has confirmed your seat.",
+    "identite": "Your details",
+    "choix": "Your course",
+    "voirFiche": "View the course page",
+    "recap": "Selected course",
+    "consentementLien": "Read the privacy policy",
+    "retourCatalogue": "Back to the catalogue",
+    "autreInscription": "Send another request",
+    "suite": "Next step: IAMA checks seat availability and will contact you by phone or e-mail.",
+    "payer": "Pay online"
   },
   "contact": {
     "titre": "Contact us",
@@ -154,7 +167,8 @@
     "champRequis": "This field is required.",
     "emailInvalide": "Invalid e-mail address.",
     "telephoneInvalide": "Invalid phone number.",
-    "consentementRequis": "Your consent is required to process this request."
+    "consentementRequis": "Your consent is required to process this request.",
+    "sessionIndisponible": "This session is no longer open for registration. Please choose another date."
   },
   "actualites": {
     "titre": "News",
@@ -164,7 +178,10 @@
     "partager": "Share",
     "aucune": "No news published yet."
   },
-  "institut": { "titre": "The Institute", "chiffres": "IAMA in figures" },
+  "institut": {
+    "titre": "The Institute",
+    "chiffres": "IAMA in figures"
+  },
   "accreditations": {
     "titre": "Accreditations",
     "intro": "IAMA is approved by Mali’s National Civil Aviation Agency (ANAC) and accredited by the International Air Transport Association (IATA).",

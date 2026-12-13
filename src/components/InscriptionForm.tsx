@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useActionState, useEffect, useMemo, useRef, useState } from 'react'
 import { soumettreInscription, type EtatFormulaire } from '@/app/(frontend)/actions'
+import Image from 'next/image'
 import { Link } from '@/i18n/navigation'
 import { IconCheck } from './Icons'
 import { Button } from './ui/Button'
@@ -11,6 +12,9 @@ import { Field, Honeypot, Input, inputClass } from './ui/Field'
 export type OptionFormation = {
   slug: string
   titre: string
+  image?: string
+  /** Durée, modalités, tarif : déjà formatés dans la langue de la page. */
+  details: string[]
   sessions: { id: string; libelle: string; complete: boolean }[]
 }
 
@@ -36,22 +40,46 @@ export function InscriptionForm({
   useEffect(() => {
     if (debutRef.current) debutRef.current.value = String(Date.now())
   }, [])
-  const sessions = useMemo(
-    () => formations.find((f) => f.slug === formation)?.sessions ?? [],
+  const choisie = useMemo(
+    () => formations.find((f) => f.slug === formation),
     [formations, formation],
   )
+  const sessions = choisie?.sessions ?? []
+  const confirmationRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (etat.ok) confirmationRef.current?.focus()
+  }, [etat.ok])
 
   if (etat.ok) {
     return (
       <div
+        ref={confirmationRef}
+        tabIndex={-1}
         role="status"
-        className="rounded-[var(--radius-carte)] bg-green-50 p-8 ring-1 ring-green-200"
+        className="rounded-[var(--radius-carte)] bg-green-50 p-6 ring-1 ring-green-200 outline-none sm:p-8"
       >
         <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-succes-600 text-white">
           <IconCheck width={24} height={24} />
         </span>
         <h2 className="mt-4 text-2xl font-bold">{t('succesTitre')}</h2>
         <p className="mt-2 text-nuit-800">{t('succes', { reference: etat.reference ?? '' })}</p>
+        <p className="mt-3 text-nuit-800">{t('suite')}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          {etat.paiementUrl && (
+            <a
+              href={etat.paiementUrl}
+              className="inline-flex items-center rounded-full bg-iama-600 px-5 py-2.5 font-semibold text-white hover:bg-iama-700"
+            >
+              {t('payer')}
+            </a>
+          )}
+          <Link
+            href="/formations"
+            className="inline-flex items-center rounded-full bg-white px-5 py-2.5 font-semibold text-nuit-900 ring-1 ring-nuit-200 hover:bg-nuit-50"
+          >
+            {t('retourCatalogue')}
+          </Link>
+        </div>
       </div>
     )
   }
@@ -71,7 +99,7 @@ export function InscriptionForm({
       )}
 
       <fieldset className="grid gap-5 sm:grid-cols-2">
-        <legend className="sr-only">{t('formation')}</legend>
+        <legend className="sr-only">{t('choix')}</legend>
         <Field label={t('formation')} name="formation" required error={e.formation}>
           <select
             id="formation"
@@ -90,13 +118,14 @@ export function InscriptionForm({
             ))}
           </select>
         </Field>
-        <Field label={t('session')} name="session">
+        <Field label={t('session')} name="session" error={e.session}>
           <select
             key={formation}
             id="session"
             name="session"
-            defaultValue={v.session || sessionInitiale || ''}
+            defaultValue={v.session ?? sessionInitiale ?? ''}
             className={inputClass}
+            aria-invalid={e.session ? true : undefined}
           >
             <option value="">{t('sessionAucune')}</option>
             {sessions.map((s) => (
@@ -108,8 +137,31 @@ export function InscriptionForm({
         </Field>
       </fieldset>
 
+      {choisie && (
+        <div className="flex items-center gap-4 rounded-xl bg-sable-50 p-4 ring-1 ring-sable-100">
+          {choisie.image && (
+            <span className="relative hidden h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-nuit-100 sm:block">
+              <Image src={choisie.image} alt="" fill sizes="96px" className="object-cover" />
+            </span>
+          )}
+          <div className="min-w-0 text-sm">
+            <p className="text-xs font-bold tracking-wide text-nuit-600 uppercase">{t('recap')}</p>
+            <p className="mt-0.5 font-semibold text-nuit-950">{choisie.titre}</p>
+            {choisie.details.length > 0 && (
+              <p className="mt-0.5 text-nuit-700">{choisie.details.join(' · ')}</p>
+            )}
+            <Link
+              href={`/formations/${choisie.slug}`}
+              className="mt-1 inline-block font-semibold text-iama-700 hover:underline"
+            >
+              {t('voirFiche')} →
+            </Link>
+          </div>
+        </div>
+      )}
+
       <fieldset className="grid gap-5 sm:grid-cols-6">
-        <legend className="sr-only">Identité</legend>
+        <legend className="sr-only">{t('identite')}</legend>
         <div className="sm:col-span-2">
           <Field label={t('civilite')} name="civilite">
             <select id="civilite" name="civilite" defaultValue={v.civilite} className={inputClass}>
@@ -200,8 +252,13 @@ export function InscriptionForm({
           />
           <span>
             {t('consentement')}{' '}
-            <Link href="/confidentialite" className="font-medium text-iama-700 underline">
-              ↗
+            <Link
+              href="/confidentialite"
+              target="_blank"
+              className="font-medium text-iama-700 underline"
+            >
+              <span aria-hidden>↗</span>
+              <span className="sr-only">{t('consentementLien')}</span>
             </Link>
           </span>
         </label>

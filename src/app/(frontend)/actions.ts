@@ -4,12 +4,15 @@ import { getTranslations } from 'next-intl/server'
 import { estRobot, verifierLimite } from '@/lib/antispam'
 import { getPayloadClient } from '@/lib/payload'
 import { formatPeriode } from '@/lib/format'
+import { demarrerPaiement, paiementInitial } from '@/lib/paiement'
 
 export type EtatFormulaire = {
   ok: boolean
   message?: string
   erreurs?: Record<string, string>
   reference?: string
+  /** Phase 2 : page de paiement de l'agrégateur vers laquelle envoyer le candidat. */
+  paiementUrl?: string
   valeurs?: Record<string, string>
 }
 
@@ -73,7 +76,21 @@ export async function soumettreInscription(
         valeurs,
       }
 
-    const session = formation.sessions?.find((s) => s.id === valeurs.session)
+    // Session choisie : elle doit appartenir à la formation et être encore ouverte.
+    const session = valeurs.session
+      ? formation.sessions?.find((s) => s.id === valeurs.session)
+      : undefined
+    if (
+      valeurs.session &&
+      (!session || session.statut !== 'ouverte' || session.placesRestantes === 0)
+    )
+      return {
+        ok: false,
+        message: t('erreurGenerale'),
+        erreurs: { session: t('sessionIndisponible') },
+        valeurs: { ...valeurs, session: '' },
+      }
+
     const doc = await payload.create({
       collection: 'inscriptions',
       overrideAccess: true,
@@ -94,9 +111,11 @@ export async function soumettreInscription(
         message: valeurs.message || undefined,
         consentement: true,
         langue: locale,
+        paiement: paiementInitial(formation),
       },
     })
-    return { ok: true, reference: doc.reference ?? undefined }
+    const paiementUrl = (await demarrerPaiement(doc)) ?? undefined
+    return { ok: true, reference: doc.reference ?? undefined, paiementUrl }
   } catch (err) {
     console.error('Inscription', err)
     return { ok: false, message: t('erreurServeur'), valeurs }

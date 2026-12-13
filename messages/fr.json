@@ -105,7 +105,11 @@
       "continue": "Maintien de compétences",
       "sur-mesure": "Sur mesure"
     },
-    "modalitesListe": { "presentiel": "Présentiel", "distanciel": "À distance", "mixte": "Mixte" },
+    "modalitesListe": {
+      "presentiel": "Présentiel",
+      "distanciel": "À distance",
+      "mixte": "Mixte"
+    },
     "metiers": "Métiers visés",
     "prochaineSession": "Prochaine session"
   },
@@ -130,7 +134,16 @@
     "succesTitre": "Demande d’inscription envoyée",
     "succes": "Merci ! Votre référence est {reference}. Un accusé de réception vous a été envoyé par e-mail.",
     "obligatoire": "Champs obligatoires",
-    "paiementPhase2": "Le règlement se fait après confirmation de votre place par l’IAMA."
+    "paiementPhase2": "Le règlement se fait après confirmation de votre place par l’IAMA.",
+    "identite": "Vos coordonnées",
+    "choix": "Votre formation",
+    "voirFiche": "Voir la fiche de la formation",
+    "recap": "Formation choisie",
+    "consentementLien": "Lire la politique de confidentialité",
+    "retourCatalogue": "Retour au catalogue",
+    "autreInscription": "Faire une autre demande",
+    "suite": "Prochaine étape : l’IAMA vérifie les places disponibles et vous recontacte par téléphone ou par e-mail.",
+    "payer": "Payer en ligne"
   },
   "contact": {
     "titre": "Contactez-nous",
@@ -154,7 +167,8 @@
     "champRequis": "Ce champ est obligatoire.",
     "emailInvalide": "Adresse e-mail invalide.",
     "telephoneInvalide": "Numéro de téléphone invalide.",
-    "consentementRequis": "Votre accord est nécessaire pour traiter la demande."
+    "consentementRequis": "Votre accord est nécessaire pour traiter la demande.",
+    "sessionIndisponible": "Cette session n’est plus ouverte aux inscriptions. Choisissez une autre date."
   },
   "actualites": {
     "titre": "Actualités",
@@ -164,7 +178,10 @@
     "partager": "Partager",
     "aucune": "Aucune actualité publiée pour le moment."
   },
-  "institut": { "titre": "L’Institut", "chiffres": "L’IAMA en chiffres" },
+  "institut": {
+    "titre": "L’Institut",
+    "chiffres": "L’IAMA en chiffres"
+  },
   "accreditations": {
     "titre": "Accréditations",
     "intro": "L’IAMA est reconnu par l’Agence Nationale de l’Aviation Civile du Mali (ANAC) et accrédité par l’Association du Transport Aérien International (IATA).",
