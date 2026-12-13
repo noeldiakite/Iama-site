@@ -69,7 +69,8 @@
     "reinitialiser": "Réinitialiser",
     "resultats": "{count, plural, =0 {Aucune formation} one {# formation} other {# formations}}",
     "aucun": "Aucune formation ne correspond à vos critères.",
-    "filtres": "Filtres"
+    "filtres": "Filtres",
+    "voirTout": "Voir toutes les formations"
   },
   "formation": {
     "type": "Type",
@@ -105,7 +106,8 @@
       "sur-mesure": "Sur mesure"
     },
     "modalitesListe": { "presentiel": "Présentiel", "distanciel": "À distance", "mixte": "Mixte" },
-    "metiers": "Métiers visés"
+    "metiers": "Métiers visés",
+    "prochaineSession": "Prochaine session"
   },
   "inscription": {
     "titre": "Inscription à une formation",

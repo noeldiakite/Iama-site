@@ -12,6 +12,9 @@ export type CardLabels = {
   jours: string | null
   voir: string
   type: string | null
+  /** Libellés lus par les lecteurs d'écran devant la durée et la date. */
+  duree: string
+  session: string
 }
 
 /** Carte de formation (design system) : utilisable côté serveur et dans le catalogue filtrable. */
@@ -67,14 +70,14 @@ export function FormationCardView({
         <dl className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-nuit-700">
           {labels.jours && (
             <div className="flex items-center gap-1.5">
-              <dt className="sr-only">Durée</dt>
+              <dt className="sr-only">{labels.duree}</dt>
               <IconClock width={16} height={16} className="text-nuit-400" />
               <dd>{labels.jours}</dd>
             </div>
           )}
           {session && (
             <div className="flex items-center gap-1.5">
-              <dt className="sr-only">Session</dt>
+              <dt className="sr-only">{labels.session}</dt>
               <IconCalendar width={16} height={16} className="text-nuit-400" />
               <dd>
                 {formatDate(session.dateDebut, locale, {
@@ -86,9 +89,11 @@ export function FormationCardView({
             </div>
           )}
         </dl>
-        <div className="mt-auto flex items-end justify-between pt-5">
-          <p className="text-base font-bold text-nuit-950">{prix ?? labels.surDevis}</p>
-          <span className="flex items-center gap-1 text-sm font-semibold text-iama-700">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-2 pt-5">
+          <p className="text-base font-bold whitespace-nowrap text-nuit-950">
+            {prix ?? labels.surDevis}
+          </p>
+          <span className="ml-auto flex items-center gap-1 text-sm font-semibold whitespace-nowrap text-iama-700">
             {labels.voir}
             <IconArrow width={16} height={16} className="transition group-hover:translate-x-0.5" />
           </span>

@@ -19,6 +19,8 @@ export async function FormationCard({
         jours: formation.dureeJours ? t('jours', { count: formation.dureeJours }) : null,
         voir: t('enSavoirPlus'),
         type: formation.type ? t(`types.${formation.type}`) : null,
+        duree: t('duree'),
+        session: t('prochaineSession'),
       }}
     />
   )
