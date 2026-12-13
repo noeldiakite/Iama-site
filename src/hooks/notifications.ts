@@ -1,4 +1,5 @@
 import type { CollectionAfterChangeHook, PayloadRequest } from 'payload'
+import { SERVER_URL } from '../lib/server-url'
 
 const escape = (s: unknown) =>
   String(s ?? '').replace(
@@ -69,7 +70,7 @@ export const notifierInscription: CollectionAfterChangeHook = async ({ doc, oper
        <li>Organisation : ${escape(doc.organisation)} — Fonction : ${escape(doc.fonction)}</li>
      </ul>
      <p>${escape(doc.message)}</p>
-     <p>À traiter dans le back-office : ${process.env.NEXT_PUBLIC_SERVER_URL ?? ''}/admin/collections/inscriptions/${doc.id}</p>`,
+     <p>À traiter dans le back-office : ${SERVER_URL}/admin/collections/inscriptions/${doc.id}</p>`,
   )
   return doc
 }
