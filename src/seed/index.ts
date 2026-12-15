@@ -104,15 +104,40 @@ const media = async (fichier: string, alt: { fr: string; en: string }) => {
   return doc.id
 }
 
-/** Crée un document en français puis ajoute sa version anglaise. */
+/**
+ * Crée un document en français puis ajoute sa version anglaise.
+ * Si un document de même slug existe déjà (reprise interrompue puis relancée), il est mis à jour
+ * au lieu d'être recréé : le seed peut être relancé sans erreur « slug non valide ».
+ */
 const bilingue = async <T extends CollectionSlug>(
   collection: T,
   fr: Record<string, unknown>,
   en: Record<string, unknown>,
 ) => {
-  const doc = await payload.create({ collection, data: fr as never, locale: 'fr', context: ctx })
-  await payload.update({ collection, id: doc.id, data: en as never, locale: 'en', context: ctx })
-  return doc.id as number
+  const existant =
+    typeof fr.slug === 'string'
+      ? (
+          await payload.find({
+            collection,
+            where: { slug: { equals: fr.slug } } as never,
+            limit: 1,
+            depth: 0,
+          })
+        ).docs[0]
+      : undefined
+  const id = existant
+    ? (
+        await payload.update({
+          collection,
+          id: existant.id,
+          data: fr as never,
+          locale: 'fr',
+          context: ctx,
+        })
+      ).id
+    : (await payload.create({ collection, data: fr as never, locale: 'fr', context: ctx })).id
+  await payload.update({ collection, id, data: en as never, locale: 'en', context: ctx })
+  return id as number
 }
 
 // --- Domaines et métiers ---
