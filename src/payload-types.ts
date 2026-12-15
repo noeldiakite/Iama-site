@@ -254,6 +254,8 @@ export interface Media {
    * Décrit l’image pour les personnes malvoyantes (accessibilité WCAG).
    */
   alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1032,6 +1034,8 @@ export interface PartenairesSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

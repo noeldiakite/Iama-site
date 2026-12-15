@@ -98,6 +98,8 @@ export default buildConfig({
     // Sur le VPS (Docker), BLOB_READ_WRITE_TOKEN est vide : fichiers sur le disque, comme avant.
     vercelBlobStorage({
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      // Mêmes colonnes en base avec ou sans Blob (VPS comme Vercel) : une seule série de migrations.
+      alwaysInsertFields: true,
       // exports / imports : fichiers CSV de l'export des inscriptions (plugin import-export).
       collections: { media: true, exports: true, imports: true },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
