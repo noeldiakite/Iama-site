@@ -98,7 +98,8 @@ export default buildConfig({
     // Sur le VPS (Docker), BLOB_READ_WRITE_TOKEN est vide : fichiers sur le disque, comme avant.
     vercelBlobStorage({
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
-      collections: { media: true },
+      // exports / imports : fichiers CSV de l'export des inscriptions (plugin import-export).
+      collections: { media: true, exports: true, imports: true },
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
       // Envoi direct du navigateur vers Blob : contourne la limite de 4,5 Mo des fonctions Vercel.
       clientUploads: true,

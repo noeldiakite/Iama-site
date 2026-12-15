@@ -57,9 +57,17 @@ if (force) {
 }
 
 // --- Compte administrateur ---
-const email = process.env.SEED_ADMIN_EMAIL
-const password = process.env.SEED_ADMIN_PASSWORD
+// Nettoie les espaces, guillemets ou retours à la ligne collés par erreur avec la valeur.
+const nettoyer = (v?: string) => v?.trim().replace(/^["']|["']$/g, '').trim()
+const email = nettoyer(process.env.SEED_ADMIN_EMAIL)?.toLowerCase()
+const password = nettoyer(process.env.SEED_ADMIN_PASSWORD)
 if (email && password) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    payload.logger.error(
+      `SEED_ADMIN_EMAIL n'est pas une adresse e-mail valide (${email.length} caractères, commence par « ${email.slice(0, 3)}… »). Corriger la variable puis relancer.`,
+    )
+    process.exit(1)
+  }
   const deja = await payload.find({
     collection: 'users',
     where: { email: { equals: email } },
