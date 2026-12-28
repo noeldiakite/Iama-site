@@ -161,6 +161,10 @@ export interface UserAuthOperations {
 export interface Formation {
   id: number;
   titre: string;
+  /**
+   * Ex. : DGR fonction 7.1, AHM 1110 GEN04, AHM 1110 RMP04, 05.
+   */
+  reference?: string | null;
   resume?: string | null;
   image?: (number | null) | Media;
   description?: {
@@ -186,6 +190,14 @@ export interface Formation {
     | null;
   public?: string | null;
   prerequis?: string | null;
+  langues?: ('fr' | 'en')[] | null;
+  modules?:
+    | {
+        titre: string;
+        contenu?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   programme?: {
     root: {
       type: string;
@@ -203,7 +215,10 @@ export interface Formation {
   } | null;
   methodes?: string | null;
   evaluation?: string | null;
+  certificat?: string | null;
   validite?: string | null;
+  recyclage?: string | null;
+  referenceReglementaire?: string | null;
   brochure?: (number | null) | Media;
   /**
    * Dates et places disponibles. Le bouton « S’inscrire » propose les sessions ouvertes.
@@ -223,6 +238,7 @@ export interface Formation {
    * Partie de l’adresse web. Laisser vide pour la générer depuis le titre.
    */
   slug?: string | null;
+  partie?: ('reglementaire' | 'metiers') | null;
   domaine?: (number | null) | Domaine;
   type?: ('initiale' | 'continue' | 'sur-mesure') | null;
   modalites?: ('presentiel' | 'distanciel' | 'mixte')[] | null;
@@ -236,6 +252,10 @@ export interface Formation {
   metiers?: (number | Metier)[] | null;
   enVedette?: boolean | null;
   ordre?: number | null;
+  /**
+   * Informations manquantes ou à confirmer par l’IAMA.
+   */
+  aCompleter?: string | null;
   seo?: {
     titre?: string | null;
     description?: string | null;
@@ -819,6 +839,7 @@ export interface PayloadMigration {
  */
 export interface FormationsSelect<T extends boolean = true> {
   titre?: T;
+  reference?: T;
   resume?: T;
   image?: T;
   description?: T;
@@ -830,10 +851,21 @@ export interface FormationsSelect<T extends boolean = true> {
       };
   public?: T;
   prerequis?: T;
+  langues?: T;
+  modules?:
+    | T
+    | {
+        titre?: T;
+        contenu?: T;
+        id?: T;
+      };
   programme?: T;
   methodes?: T;
   evaluation?: T;
+  certificat?: T;
   validite?: T;
+  recyclage?: T;
+  referenceReglementaire?: T;
   brochure?: T;
   sessions?:
     | T
@@ -847,6 +879,7 @@ export interface FormationsSelect<T extends boolean = true> {
         id?: T;
       };
   slug?: T;
+  partie?: T;
   domaine?: T;
   type?: T;
   modalites?: T;
@@ -857,6 +890,7 @@ export interface FormationsSelect<T extends boolean = true> {
   metiers?: T;
   enVedette?: T;
   ordre?: T;
+  aCompleter?: T;
   seo?:
     | T
     | {

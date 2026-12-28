@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { Suspense } from 'react'
 import { ContactForm } from '@/components/ContactForm'
 import { IconClock, IconMail, IconPhone, IconPin } from '@/components/Icons'
 import { Container } from '@/components/ui/Container'
@@ -60,7 +61,10 @@ export default async function ContactPage({ params }: Props) {
       <Container className="grid gap-10 py-12 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <div className="rounded-[var(--radius-carte)] bg-white p-6 shadow-[var(--shadow-carte)] ring-1 ring-nuit-100 sm:p-8">
-            <ContactForm />
+            {/* Suspense : le formulaire lit le sujet dans l'adresse, la page reste statique. */}
+            <Suspense>
+              <ContactForm />
+            </Suspense>
           </div>
         </div>
         <aside className="lg:col-span-5">

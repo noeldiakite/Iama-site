@@ -56,6 +56,11 @@ export function FormationCardView({
             <Badge tone="rouge">{labels.type}</Badge>
           </div>
         )}
+        {formation.reference && (
+          <p className="mb-1 text-xs font-semibold tracking-wide text-nuit-600 uppercase">
+            {formation.reference}
+          </p>
+        )}
         <h3 className="text-lg leading-snug font-bold">
           <Link
             href={`/formations/${formation.slug}`}

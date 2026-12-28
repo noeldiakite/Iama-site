@@ -85,3 +85,17 @@
     @apply font-semibold text-nuit-950;
   }
 }
+
+/* Fiche formation imprimée ou enregistrée en PDF (« Télécharger le PDF »). */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: #fff;
+  }
+  details > summary::marker,
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+}

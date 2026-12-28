@@ -14,6 +14,7 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
+    "catalogue": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/catalogue.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

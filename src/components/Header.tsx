@@ -34,7 +34,7 @@ export function Header() {
   const actif = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
   return (
-    <header className="sticky top-0 z-40 border-b border-nuit-100 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b print:hidden border-nuit-100 bg-white/95 backdrop-blur">
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2"
