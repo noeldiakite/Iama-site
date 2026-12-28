@@ -43,6 +43,16 @@ export const domainesOfficiels: { cle: string; titre: string; ordre: number }[] 
   { cle: 'fret-metiers', titre: 'Fret', ordre: 15 },
 ]
 
+/** Photo d'illustration par domaine posée au premier import (photos de l'IAMA déjà sur le site). */
+export const PHOTOS_FAMILLE: Record<string, string> = {
+  dgr: 'cbta-marchandises-dangereuses.jpg',
+  'securite-sgs': 'gestion-crises.jpg',
+  piste: 'guidage-avion.jpg',
+  passage: 'comportement-commercial.jpg',
+  trafic: 'trafic-ab-initio.jpg',
+  'fret-metiers': 'presentation-fret.jpg',
+}
+
 // --- Bloc commun aux pages DGR (catalogue de syllabus réglementaires) ---
 const DGR_MODULE_0: Module = {
   titre: 'Module 0 : notions de base',

@@ -13,6 +13,8 @@ if [ "${VERCEL_ENV:-}" = "production" ]; then
   pnpm seed
   echo "→ Catalogue officiel de l'IAMA (ajoute seulement les formations absentes)"
   pnpm catalogue
+  echo "→ Photos variées du catalogue (seulement celles encore sur la photo de famille)"
+  pnpm images-catalogue
 fi
 
 pnpm build
