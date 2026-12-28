@@ -15,22 +15,16 @@ import path from 'path'
 import { getPayload } from 'payload'
 import { fileURLToPath } from 'url'
 import config from '../payload.config'
-import { catalogueOfficiel, domainesOfficiels } from './catalogue-officiel'
+import {
+  catalogueOfficiel,
+  domainesOfficiels,
+  PHOTOS_FAMILLE as PHOTOS,
+} from './catalogue-officiel'
 import { formations as formationsProvisoires } from './donnees'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const ctx = { disableRevalidate: true, disableNotifications: true }
 const payload = await getPayload({ config })
-
-/** Photo d'illustration par domaine, choisie parmi les photos de l'IAMA déjà sur le site. */
-const PHOTOS: Record<string, string> = {
-  dgr: 'cbta-marchandises-dangereuses.jpg',
-  'securite-sgs': 'gestion-crises.jpg',
-  piste: 'guidage-avion.jpg',
-  passage: 'comportement-commercial.jpg',
-  trafic: 'trafic-ab-initio.jpg',
-  'fret-metiers': 'presentation-fret.jpg',
-}
 
 /** Formations mises en avant sur l'accueil (une par famille ; modifiable dans le back-office). */
 const VEDETTES = new Set([

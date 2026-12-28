@@ -58,7 +58,11 @@ if (force) {
 
 // --- Compte administrateur ---
 // Nettoie les espaces, guillemets ou retours à la ligne collés par erreur avec la valeur.
-const nettoyer = (v?: string) => v?.trim().replace(/^["']|["']$/g, '').trim()
+const nettoyer = (v?: string) =>
+  v
+    ?.trim()
+    .replace(/^["']|["']$/g, '')
+    .trim()
 const email = nettoyer(process.env.SEED_ADMIN_EMAIL)?.toLowerCase()
 const password = nettoyer(process.env.SEED_ADMIN_PASSWORD)
 if (email && password) {
