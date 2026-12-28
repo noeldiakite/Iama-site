@@ -9,7 +9,7 @@ export async function Footer({ parametres }: { parametres: Parametre | null }) {
   const t = await getTranslations()
   const c = parametres?.contact
   return (
-    <footer className="bg-nuit-950 text-nuit-100">
+    <footer className="bg-nuit-950 text-nuit-100 print:hidden">
       <Container className="grid gap-10 py-14 md:grid-cols-12">
         <div className="md:col-span-5">
           <Logo inverse />

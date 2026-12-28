@@ -1,6 +1,7 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
+import { useSearchParams } from 'next/navigation'
 import { useActionState, useEffect, useRef } from 'react'
 import { envoyerContact, type EtatFormulaire } from '@/app/(frontend)/actions'
 import { IconCheck } from './Icons'
@@ -14,6 +15,8 @@ export function ContactForm() {
   const [etat, action, enCours] = useActionState<EtatFormulaire, FormData>(envoyerContact, {
     ok: false,
   })
+  // Sujet prérempli depuis une fiche formation (« Demander un devis » → /contact?sujet=…).
+  const sujetInitial = useSearchParams().get('sujet')?.slice(0, 200) ?? ''
   const v = etat.valeurs ?? {}
   const e = etat.erreurs ?? {}
   // Horodatage d'affichage du formulaire (anti-robot), posé après le chargement.
@@ -74,7 +77,7 @@ export function ContactForm() {
       </Field>
       <div className="sm:col-span-2">
         <Field label={t('sujet')} name="sujet" required error={e.sujet}>
-          <Input name="sujet" required defaultValue={v.sujet} error={e.sujet} />
+          <Input name="sujet" required defaultValue={v.sujet ?? sujetInitial} error={e.sujet} />
         </Field>
       </div>
       <div className="sm:col-span-2">

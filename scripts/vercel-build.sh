@@ -11,6 +11,8 @@ if [ "${VERCEL_ENV:-}" = "production" ]; then
   pnpm payload migrate
   echo "→ Contenus de démonstration (ignoré si déjà présents)"
   pnpm seed
+  echo "→ Catalogue officiel de l'IAMA (ajoute seulement les formations absentes)"
+  pnpm catalogue
 fi
 
 pnpm build

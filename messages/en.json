@@ -70,7 +70,12 @@
     "resultats": "{count, plural, =0 {No courses} one {# course} other {# courses}}",
     "aucun": "No course matches your criteria.",
     "filtres": "Filters",
-    "voirTout": "Show all courses"
+    "voirTout": "Show all courses",
+    "partie": "Catalogue section",
+    "pagination": "Catalogue pages",
+    "pagePrecedente": "Previous page",
+    "pageSuivante": "Next page",
+    "pageNumero": "Page {n}"
   },
   "formation": {
     "type": "Type",
@@ -111,7 +116,28 @@
       "mixte": "Blended"
     },
     "metiers": "Related careers",
-    "prochaineSession": "Next session"
+    "prochaineSession": "Next session",
+    "parties": {
+      "reglementaire": "Regulatory training",
+      "metiers": "Job training"
+    },
+    "code": "Code",
+    "format": "Format",
+    "langue": "Language",
+    "languesListe": {
+      "fr": "French",
+      "en": "English"
+    },
+    "recyclage": "Recurrent training",
+    "certificat": "Certificate",
+    "evaluationCertificat": "Assessment and certificate",
+    "referenceReglementaire": "Regulatory reference",
+    "objectifsIntro": "By the end of the course, participants will be able to:",
+    "demanderDevis": "Request a quote",
+    "telechargerPdf": "Download the PDF",
+    "sujetDevis": "Quote request: {titre}",
+    "sessionsContact": "Sessions and contact",
+    "imprimeLe": "Course sheet printed from iama.aero"
   },
   "inscription": {
     "titre": "Course registration",

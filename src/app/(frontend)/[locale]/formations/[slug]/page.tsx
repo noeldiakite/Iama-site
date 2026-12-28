@@ -2,14 +2,16 @@ import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
+import { BoutonPdf } from '@/components/BoutonPdf'
 import { IconCalendar, IconCheck, IconClock, IconDownload, IconPin } from '@/components/Icons'
 import { RichText } from '@/components/RichText'
 import { Badge } from '@/components/ui/Badge'
-import { ButtonLink } from '@/components/ui/Button'
+import { ButtonLink, buttonClass } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { PageHeader } from '@/components/ui/PageHeader'
 import type { Formateur, Metier } from '@/payload-types'
 import type { Locale } from '@/i18n/routing'
+import { libelleDuree } from '@/lib/duree'
 import { formatPeriode, formatPrix } from '@/lib/format'
 import { asMedia, mediaUrl } from '@/lib/media'
 import { getFormation, getFormations } from '@/lib/queries'
@@ -57,12 +59,28 @@ export default async function FormationPage({ params }: Props) {
   const metiers = (f.metiers ?? []).filter((x): x is Metier => typeof x === 'object')
   const domaine = typeof f.domaine === 'object' ? f.domaine : null
 
-  const duree = [
-    f.dureeJours ? t('formation.jours', { count: f.dureeJours }) : null,
-    f.dureeHeures ? t('formation.heures', { count: f.dureeHeures }) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const tf = await getTranslations('formation')
+  const duree = libelleDuree(f, tf)
+  const modules = (f.modules ?? []).filter((m) => m.titre)
+  const devis = {
+    pathname: '/contact' as const,
+    query: { sujet: t('formation.sujetDevis', { titre: f.titre }) },
+  }
+
+  // Rubrique 3 (chiffres clés) et 10 (recyclage) de la fiche type : bandeau sous le titre.
+  const chiffres = [
+    duree && { titre: t('formation.duree'), valeur: duree },
+    f.modalites?.length && {
+      titre: t('formation.format'),
+      valeur: f.modalites.map((m) => t(`formation.modalitesListe.${m}`)).join(', '),
+    },
+    f.langues?.length && {
+      titre: t('formation.langue'),
+      valeur: f.langues.map((l) => t(`formation.languesListe.${l}`)).join(' / '),
+    },
+    f.validite && { titre: t('formation.validite'), valeur: f.validite },
+    f.recyclage && { titre: t('formation.recyclage'), valeur: f.recyclage },
+  ].filter(Boolean) as { titre: string; valeur: string }[]
 
   // Données structurées schema.org (F10) : la formation et ses sessions programmées.
   const url = `${SITE_URL}/${locale}/formations/${f.slug}`
@@ -108,10 +126,33 @@ export default async function FormationPage({ params }: Props) {
         ]}
       >
         <div className="mt-6 flex flex-wrap gap-2">
+          {f.reference && (
+            <Badge tone="nuit">
+              {t('formation.code')} : {f.reference}
+            </Badge>
+          )}
+          {f.partie && <Badge tone="nuit">{t(`formation.parties.${f.partie}`)}</Badge>}
           {domaine && <Badge tone="nuit">{domaine.titre}</Badge>}
           {f.type && <Badge tone="rouge">{t(`formation.types.${f.type}`)}</Badge>}
         </div>
       </PageHeader>
+
+      {chiffres.length > 0 && (
+        <div className="border-b border-nuit-100 bg-white">
+          <Container>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 py-6 sm:grid-cols-3 lg:grid-cols-5">
+              {chiffres.map((c) => (
+                <div key={c.titre}>
+                  <dt className="text-xs font-semibold tracking-wide text-nuit-600 uppercase">
+                    {c.titre}
+                  </dt>
+                  <dd className="mt-1 font-display text-lg font-bold text-nuit-950">{c.valeur}</dd>
+                </div>
+              ))}
+            </dl>
+          </Container>
+        </div>
+      )}
 
       <Container className="grid gap-12 py-12 lg:grid-cols-12">
         <article className="lg:col-span-8">
@@ -130,8 +171,16 @@ export default async function FormationPage({ params }: Props) {
 
           <RichText data={f.description} />
 
+          {(f.public || f.prerequis) && (
+            <div className="mt-10 grid gap-6 sm:grid-cols-2">
+              {f.public && <Encadre titre={t('formation.public')} texte={f.public} />}
+              {f.prerequis && <Encadre titre={t('formation.prerequis')} texte={f.prerequis} />}
+            </div>
+          )}
+
           {f.objectifs && f.objectifs.length > 0 && (
             <Section titre={t('formation.objectifs')}>
+              <p className="mb-4 text-nuit-700">{t('formation.objectifsIntro')}</p>
               <ul className="space-y-3">
                 {f.objectifs.map((o) => (
                   <li key={o.id} className="flex gap-3">
@@ -145,22 +194,54 @@ export default async function FormationPage({ params }: Props) {
             </Section>
           )}
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
-            {f.public && <Encadre titre={t('formation.public')} texte={f.public} />}
-            {f.prerequis && <Encadre titre={t('formation.prerequis')} texte={f.prerequis} />}
-          </div>
-
-          {f.programme && (
+          {modules.length > 0 ? (
             <Section titre={t('formation.programme')}>
-              <RichText data={f.programme} />
+              <ol className="divide-y divide-nuit-100 overflow-hidden rounded-xl ring-1 ring-nuit-100">
+                {modules.map((m, i) => (
+                  <li key={m.id ?? i}>
+                    {m.contenu ? (
+                      <details className="group bg-white open:bg-sable-50">
+                        <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 font-semibold hover:bg-nuit-50">
+                          <Numero n={i + 1} />
+                          <span className="flex-1">{m.titre}</span>
+                          <span
+                            aria-hidden
+                            className="text-nuit-400 transition group-open:rotate-45 print:hidden"
+                          >
+                            +
+                          </span>
+                        </summary>
+                        <p className="px-5 pb-5 pl-16 text-nuit-800">{m.contenu}</p>
+                      </details>
+                    ) : (
+                      <div className="flex items-center gap-4 bg-white px-5 py-4 font-semibold">
+                        <Numero n={i + 1} />
+                        <span>{m.titre}</span>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ol>
             </Section>
+          ) : (
+            f.programme && (
+              <Section titre={t('formation.programme')}>
+                <RichText data={f.programme} />
+              </Section>
+            )
           )}
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
-            {f.methodes && <Encadre titre={t('formation.methodes')} texte={f.methodes} />}
-            {f.evaluation && <Encadre titre={t('formation.evaluation')} texte={f.evaluation} />}
-            {f.validite && <Encadre titre={t('formation.validite')} texte={f.validite} />}
-          </div>
+          {(f.methodes || f.evaluation || f.certificat) && (
+            <div className="mt-10 grid gap-6 sm:grid-cols-2">
+              {f.methodes && <Encadre titre={t('formation.methodes')} texte={f.methodes} />}
+              {(f.evaluation || f.certificat) && (
+                <Encadre
+                  titre={t('formation.evaluationCertificat')}
+                  texte={[f.evaluation, f.certificat].filter(Boolean).join('\n')}
+                />
+              )}
+            </div>
+          )}
 
           {formateurs.length > 0 && (
             <Section titre={t('formation.formateurs')}>
@@ -199,10 +280,23 @@ export default async function FormationPage({ params }: Props) {
               </div>
             </Section>
           )}
+          {f.referenceReglementaire && (
+            <section className="mt-12 border-t border-nuit-100 pt-6">
+              <h2 className="text-sm font-bold tracking-wide text-nuit-700 uppercase">
+                {t('formation.referenceReglementaire')}
+              </h2>
+              <p className="mt-2 text-sm whitespace-pre-line text-nuit-800">
+                {f.referenceReglementaire}
+              </p>
+            </section>
+          )}
+          <p className="mt-8 hidden text-xs text-nuit-600 print:block">
+            {t('formation.imprimeLe')} · {url}
+          </p>
         </article>
 
         {/* Encadré d'inscription */}
-        <aside className="lg:col-span-4">
+        <aside className="lg:col-span-4 print:hidden">
           <div className="space-y-6 lg:sticky lg:top-24">
             <div className="rounded-[var(--radius-carte)] bg-white p-6 shadow-[var(--shadow-carte)] ring-1 ring-nuit-100">
               <p className="text-sm text-nuit-600">{t('formation.prix')}</p>
@@ -236,14 +330,18 @@ export default async function FormationPage({ params }: Props) {
               >
                 {t('formation.sInscrire')}
               </ButtonLink>
-              {brochure?.url && (
-                <a
-                  href={brochure.url}
-                  className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold text-iama-700 hover:underline"
-                >
-                  <IconDownload width={16} height={16} /> {t('formation.brochure')}
-                </a>
-              )}
+              <div className="mt-3 grid gap-3">
+                <ButtonLink href={devis} variant="clair" className="w-full">
+                  {t('formation.demanderDevis')}
+                </ButtonLink>
+                {brochure?.url ? (
+                  <a href={brochure.url} className={buttonClass('clair', 'md', 'w-full')}>
+                    <IconDownload width={16} height={16} /> {t('formation.telechargerPdf')}
+                  </a>
+                ) : (
+                  <BoutonPdf label={t('formation.telechargerPdf')} />
+                )}
+              </div>
             </div>
 
             <div className="rounded-[var(--radius-carte)] bg-nuit-50 p-6">
@@ -291,7 +389,7 @@ export default async function FormationPage({ params }: Props) {
       </Container>
 
       {/* Mobile et tablette : l'encadré d'inscription est en bas de page, on garde le bouton à portée. */}
-      <div className="sticky bottom-0 z-30 border-t border-nuit-100 bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(10,22,40,0.08)] backdrop-blur lg:hidden">
+      <div className="sticky bottom-0 z-30 border-t print:hidden border-nuit-100 bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(10,22,40,0.08)] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs text-nuit-600">{t('formation.prix')}</p>
@@ -314,6 +412,14 @@ function Section({ titre, children }: { titre: string; children: React.ReactNode
       <h2 className="mb-5 text-2xl font-bold">{titre}</h2>
       {children}
     </section>
+  )
+}
+
+function Numero({ n }: { n: number }) {
+  return (
+    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-nuit-900 text-xs font-bold text-white">
+      {n}
+    </span>
   )
 }
 

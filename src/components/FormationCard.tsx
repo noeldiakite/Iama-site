@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import type { Formation } from '@/payload-types'
+import { libelleDuree } from '@/lib/duree'
 import { FormationCardView } from './FormationCardView'
 
 export async function FormationCard({
@@ -16,7 +17,7 @@ export async function FormationCard({
       locale={locale}
       labels={{
         surDevis: t('surDevis'),
-        jours: formation.dureeJours ? t('jours', { count: formation.dureeJours }) : null,
+        jours: libelleDuree(formation, t),
         voir: t('enSavoirPlus'),
         type: formation.type ? t(`types.${formation.type}`) : null,
         duree: t('duree'),
